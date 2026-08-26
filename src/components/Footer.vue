@@ -11,29 +11,10 @@
           </p>
         </div>
 
-        <div class="col-6 col-md-3">
-          <h2 class="h6">Explore</h2>
-          <ul class="list-unstyled small mb-0">
-            <li class="mb-1"><a href="#" class="link-body-emphasis text-decoration-none">Find events</a></li>
-            <li class="mb-1"><a href="#" class="link-body-emphasis text-decoration-none">Why it matters</a></li>
-            <li><a href="#" class="link-body-emphasis text-decoration-none">Become an organiser</a></li>
-          </ul>
-        </div>
-
-        <div class="col-6 col-md-4">
-          <h2 class="h6">Account</h2>
-          <ul class="list-unstyled small mb-0">
-            <li class="mb-1"><a href="#" class="link-body-emphasis text-decoration-none">Log in</a></li>
-            <li class="mb-1"><a href="#" class="link-body-emphasis text-decoration-none">Register</a></li>
-            <li><a href="#" class="link-body-emphasis text-decoration-none">Help</a></li>
-          </ul>
-        </div>
-
       </div>
 
       <div class="border-top mt-4 pt-3 d-flex flex-column flex-sm-row justify-content-between gap-2">
-        <span class="small text-body-secondary">© 2026 PlantWise</span>
-        <span class="small text-body-secondary">Accessibility · Privacy</span>
+        <span class="small text-body-secondary">2026 PlantWise</span>
       </div>
     </div>
   </footer>
