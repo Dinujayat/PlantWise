@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" width="1600" height="600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a treed landscape">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EDEFEA"/>
+      <stop offset="70%" stop-color="#E2E6DE"/>
+      <stop offset="100%" stop-color="#D6DCD2"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="600" fill="url(#sky)"/>
+
+  <path d="M0 336 Q200 292 400 326 T800 310 T1200 330 T1600 306 L1600 600 L0 600Z" fill="#CBD3C6"/>
+
+  <g fill="#B4BFAE">
+    <circle cx="120" cy="336" r="24"/><circle cx="160" cy="346" r="18"/><circle cx="84" cy="346" r="17"/>
+    <circle cx="420" cy="330" r="27"/><circle cx="464" cy="342" r="20"/><circle cx="380" cy="342" r="19"/>
+    <circle cx="740" cy="332" r="25"/><circle cx="782" cy="344" r="18"/><circle cx="700" cy="344" r="19"/>
+    <circle cx="1060" cy="330" r="28"/><circle cx="1106" cy="342" r="20"/><circle cx="1018" cy="342" r="20"/>
+    <circle cx="1400" cy="334" r="25"/><circle cx="1442" cy="344" r="19"/><circle cx="1360" cy="344" r="18"/>
+    <rect x="0" y="348" width="1600" height="60"/>
+  </g>
+
+  <path d="M0 404 Q240 376 480 400 T960 392 T1440 404 T1600 388 L1600 600 L0 600Z" fill="#9AA894"/>
+
+  <g fill="#7E8F79">
+    <g><rect x="216" y="402" width="6" height="32"/><circle cx="219" cy="396" r="31"/><circle cx="263" cy="408" r="22"/><circle cx="177" cy="410" r="21"/></g>
+    <g><rect x="546" y="398" width="6" height="34"/><circle cx="549" cy="392" r="33"/><circle cx="595" cy="406" r="24"/><circle cx="505" cy="408" r="22"/></g>
+    <g><rect x="876" y="404" width="6" height="32"/><circle cx="879" cy="398" r="30"/><circle cx="921" cy="410" r="22"/><circle cx="839" cy="410" r="20"/></g>
+    <g><rect x="1206" y="396" width="6" height="36"/><circle cx="1209" cy="390" r="34"/><circle cx="1257" cy="404" r="25"/><circle cx="1163" cy="406" r="23"/></g>
+    <rect x="0" y="422" width="1600" height="60"/>
+  </g>
+
+  <path d="M0 480 Q280 452 560 476 T1120 470 T1600 480 L1600 600 L0 600Z" fill="#5F7059"/>
+
+  <g fill="#43533F">
+    <g><rect x="70" y="478" width="10" height="48"/><circle cx="75" cy="470" r="42"/><circle cx="131" cy="488" r="30"/><circle cx="19" cy="490" r="28"/></g>
+    <g><rect x="690" y="482" width="10" height="46"/><circle cx="695" cy="474" r="40"/><circle cx="749" cy="490" r="28"/><circle cx="641" cy="492" r="26"/></g>
+    <g><rect x="1290" y="476" width="11" height="52"/><circle cx="1295" cy="468" r="45"/><circle cx="1355" cy="486" r="32"/><circle cx="1235" cy="488" r="29"/></g>
+    <rect x="0" y="516" width="1600" height="84"/>
+  </g>
+
+  <g stroke="#33402F" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M400 562 V530"/><path d="M980 566 V536"/><path d="M1520 560 V528"/>
+  </g>
+  <g fill="#7E8F79">
+    <path d="M400 534c0-12 9-19 20-19 0 12-9 19-20 19z"/><path d="M400 545c0-10-9-16-18-16 0 10 8 16 18 16z"/>
+    <path d="M980 540c0-12 9-19 20-19 0 12-9 19-20 19z"/><path d="M980 551c0-10-9-16-18-16 0 10 8 16 18 16z"/>
+    <path d="M1520 532c0-12 9-19 20-19 0 12-9 19-20 19z"/><path d="M1520 543c0-10-9-16-18-16 0 10 8 16 18 16z"/>
+  </g>
+</svg>

@@ -20,7 +20,7 @@
                         <a class="nav-link " href="#">Impact</a>
                     </li>
                     <li class="nav-item mt-2 mt-lg-0 ms-lg-2"> 
-                        <a class="btn btn-outline-success" href="#">Login</a> 
+                        <a class="btn btn-outline-plantwise" href="#">Login</a> 
                     </li>
                 </ul>
             </div>

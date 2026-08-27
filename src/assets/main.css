@@ -1,8 +1,36 @@
 @import './base.css';
 
-/* #app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
-} */
+.btn-plantwise {
+  background-color: #0b5744ae;
+  border-color: #0b5744ae;
+  color: #fff;
+}
+
+.btn-plantwise:hover,
+.btn-plantwise:focus {
+  background-color: #0b5744e3;
+  border-color: #0b5744e3;
+  color: #fff;
+}
+
+.btn-outline-plantwise {
+  border-color: #0b5744ae;
+  color: #0b5744ae;
+  background-color: transparent;
+}
+.btn-outline-plantwise:hover,
+.btn-outline-plantwise:focus {
+  background-color: #0b5744e3;
+  color: #fff;
+}
+
+.form-control:focus {
+  border-color: #0b5744e3;
+  box-shadow: 0 0 0 0.20rem rgba(15, 110, 86, 0.25);
+}
+
+.navbar-toggler:focus,
+.navbar-toggler:focus-visible {
+  box-shadow: 0 0 0 0.1rem rgba(15, 110, 86, 0.3);
+  outline: none;
+}
