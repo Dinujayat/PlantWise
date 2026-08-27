@@ -1,3 +1,23 @@
+<script setup>
+import { ref, computed } from 'vue'
+
+const events = ref([
+  { id: 1, title: 'Kororoit Creek planting day', date: '2026-09-14', suburb: 'Sunshine', spotsLeft: 12 },
+  { id: 2, title: 'Merri Creek revegetation', date: '2026-09-06', suburb: 'Coburg', spotsLeft: 4 },
+  { id: 3, title: 'Stony Creek street trees', date: '2026-09-21', suburb: 'Footscray', spotsLeft: 27 },
+  { id: 4, title: 'Community garden planting', date: '2026-10-05', suburb: 'Werribee', spotsLeft: 20 }
+])
+
+const upcomingEvents = computed(() => {
+  // filter is a built in function - runs for each item in array and makes a new array containing whatever meets the the condition
+  const available = events.value.filter(event => event.spotsLeft > 0)
+  // substracting the dates gives the difference in milli seconds, if negative value 'a' comes first, if positive 'b' 
+  const sorted = available.sort((a, b) => new Date(a.date) - new Date(b.date))
+  return sorted.slice(0, 3)
+})
+
+</script>
+
 <template>
   <section class="banner-section text-center text-white py-5">
     <div class="banner-overlay"></div>
@@ -15,6 +35,25 @@
       </div>
     </div>
   </section>
+
+  <section class="container py-5">
+  <h2 class="h4 mb-4">Upcoming events</h2>
+
+  <div class="row g-4">
+
+    <div v-for="event in upcomingEvents" :key="event.id" class="col-12 col-sm-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <p class="text-body-secondary small mb-1">{{ event.date }}</p>
+          <h3 class="h6">{{ event.title }}</h3>
+          <p class="text-body-secondary small mb-0">{{ event.suburb }} - {{ event.spotsLeft }} spots left</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
 </template>
 
 <style scoped>
