@@ -46,7 +46,7 @@ const upcomingEvents = computed(() => {
         <div class="card-body">
           <p class="text-body-secondary small mb-1">{{ event.date }}</p>
           <h3 class="h6">{{ event.title }}</h3>
-          <p class="text-body-secondary small mb-0">{{ event.suburb }} - {{ event.spotsLeft }} spots left</p>
+          <p class="text-body-secondary small mb-0">{{ event.suburb }} - {{ event.spotsLeft }}  spots left</p>
         </div>
       </div>
     </div>
