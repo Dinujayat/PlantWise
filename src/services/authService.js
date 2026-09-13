@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword } from 'firebase/auth'
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { doc, setDoc } from 'firebase/firestore'
 import { auth, db } from '@/firebase/init'
 
@@ -16,3 +16,10 @@ export const register = async ({ email, password, username, suburb }) => {
 
   return credential.user
 }
+
+export const login = async (email, password) => {
+  const credential = await signInWithEmailAndPassword(auth, email, password)
+  return credential.user
+}
+
+export const logout =  () => signOut(auth)
