@@ -115,8 +115,8 @@ const submitForm = () => {
               v-model="formData.username"
               type="text"
               class="form-control"
-              @blur="() => validateUsername(true)"
-              @input="() => validateUsername(false)"
+              @blur="() => validateUserName(true)"
+              @input="() => validateUserName(false)"
             >
             <div v-if="errors.username" class="text-danger small mt-1">{{ errors.username }}</div>
           </div>
