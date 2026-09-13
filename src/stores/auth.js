@@ -9,6 +9,9 @@ export const role = ref(null)
 
 export const isLoggedIn = computed(() => user.value !== null)
 
+let resolveReady
+export const authReady = new Promise((resolve) => { resolveReady = resolve })
+
 export const initAuth = () => {
   onAuthStateChanged(auth, async (firebaseUser) => {
     if (firebaseUser) {
@@ -23,5 +26,6 @@ export const initAuth = () => {
       username.value = null
       role.value = null
     }
+    resolveReady()
   })
 }

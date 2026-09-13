@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
+import AdminView from '@/views/AdminView.vue'
+import {authReady, isLoggedIn, role} from '@/stores/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,8 +22,28 @@ const router = createRouter({
       path: '/register',
       name: 'register',
       component: RegisterView,
+    },
+    { 
+      path: '/admin', 
+      name: 'admin', 
+      component: AdminView, 
+      meta: { 
+        requiresAuth: true, 
+        role: 'admin' 
+      } 
     }
   ],
+})
+
+router.beforeEach(async (to) => {
+  if (!to.meta.requiresAuth) return true
+
+  await authReady
+
+  if (!isLoggedIn.value) return { name: 'login' }
+  if (to.meta.role && role.value !== to.meta.role) return { name: 'home' }
+
+  return true
 })
 
 export default router
