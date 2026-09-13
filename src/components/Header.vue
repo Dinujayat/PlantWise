@@ -1,5 +1,5 @@
 <script setup>
-import { isLoggedIn, username } from '@/stores/auth'
+import { isLoggedIn, username, role } from '@/stores/auth'
 import { logout } from '@/services/authService'
 import { useRouter } from 'vue-router'
 
@@ -43,7 +43,10 @@ const handleLogout = async () => {
                             {{ username }}
                         </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><RouterLink class="dropdown-item" to="/">My events</RouterLink></li>
+                        <li v-if="role === 'admin'">
+                            <RouterLink class="dropdown-item" to="/admin">Dashboard</RouterLink>
+                        </li>
+                        <li><RouterLink class="dropdown-item" to="/">Events</RouterLink></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><button class="dropdown-item" @click="handleLogout">Log out</button></li>
                     </ul>

@@ -25,3 +25,24 @@ export const saveRating = async (eventId, uid, score) => {
 export const removeRating = async (eventId, uid) => {
   await deleteDoc(doc(db, 'events', eventId, 'ratings', uid))
 }
+
+// Fetch a report of all events with their average ratings and rating counts
+export const fetchEventReport = async () => {
+  const eventsSnap = await getDocs(collection(db, 'events'))
+
+  const rows = await Promise.all(
+    eventsSnap.docs.map(async (eventDoc) => {
+      const { average, count } = await fetchRatings(eventDoc.id)
+      return {
+        id: eventDoc.id,
+        title: eventDoc.data().title,
+        suburb: eventDoc.data().suburb,
+        date: eventDoc.data().date,
+        average,
+        count
+      }
+    })
+  )
+
+  return rows
+}
