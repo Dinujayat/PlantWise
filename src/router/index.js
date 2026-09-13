@@ -35,10 +35,11 @@ const router = createRouter({
   ],
 })
 
+// Navigation guard to check authentication and role before each route change
 router.beforeEach(async (to) => {
   if (!to.meta.requiresAuth) return true
 
-  await authReady
+  await authReady // Wait for Firebase auth state to be initialized
 
   if (!isLoggedIn.value) return { name: 'login' }
   if (to.meta.role && role.value !== to.meta.role) return { name: 'home' }
