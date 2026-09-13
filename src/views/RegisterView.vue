@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { register } from '@/services/authService'
 
 const formData = ref({
   username: '',
@@ -18,6 +19,8 @@ const errors = ref({
 })
 
 const submitted = ref(false)
+const formError = ref(null)
+const loading = ref(false)
 
 const validateUserName = (blur) => {
     const username = formData.value.username.trim()
@@ -80,7 +83,8 @@ const validateSuburb = (blur) => {
     }
 }
 
-const submitForm = () => {
+const submitForm = async () => {
+    formError.value = null
     validateUserName(true)
     validateEmail(true)
     validatePassword(true)
@@ -90,9 +94,27 @@ const submitForm = () => {
     const hasError = Object.values(errors.value).some((m) => m !== null)
 
     if (hasError) return
-    submitted.value = true
 
+    formData.value.email = formData.value.email.trim()
+    formData.value.username = formData.value.username.trim()
+
+    loading.value = true
+
+    try {
+        await register(formData.value)
+        submitted.value = true
+    } catch (error) {
+        if (error.code === 'auth/email-already-in-use') { 
+          errors.value.email = 'That email is already registered.' 
+        } 
+        else { 
+          formError.value = 'Could not create your account. Please try again.' 
+        }
+    } finally {
+        loading.value = false
+    }
 }
+
 </script>
 
 <template>
@@ -177,8 +199,11 @@ const submitForm = () => {
             </select>
             <div v-if="errors.suburb" class="text-danger small mt-1">{{ errors.suburb }}</div>
           </div>
-
-          <button type="submit" class="btn btn-plantwise w-100">Create account</button>
+          
+          <div v-if="formError" class="alert alert-danger">{{ formError }}</div>
+          <button type="submit" class="btn btn-plantwise w-100" :disabled="loading">
+            {{ loading ? 'Creating account...' : 'Create account' }}
+          </button>
 
           <p class="text-center small mt-3 mb-0">
             Already have an account? <RouterLink to="/login">Log in</RouterLink>
