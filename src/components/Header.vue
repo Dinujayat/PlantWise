@@ -1,4 +1,14 @@
-<script>
+<script setup>
+import { isLoggedIn, username } from '@/stores/auth'
+import { logout } from '@/services/authService'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
+const handleLogout = async () => {
+  await logout()
+  router.push('/')
+}
 
 </script>
 
@@ -19,9 +29,26 @@
                     <li class="nav-item">
                         <a class="nav-link " href="#">Impact</a>
                     </li>
-                    <li class="nav-item mt-2 mt-lg-0 ms-lg-2"> 
+                    <li v-if="!isLoggedIn" class="nav-item mt-2 mt-lg-0 ms-lg-2"> 
                         <RouterLink class="btn btn-outline-plantwise" to="/login">Login</RouterLink> 
                     </li>
+                    <li v-else class="nav-item dropdown mt-2 mt-lg-0 ms-lg-2">
+                        <a
+                            class="nav-link dropdown-toggle"
+                            href="#"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
+                            {{ username }}
+                        </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><RouterLink class="dropdown-item" to="/">My events</RouterLink></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><button class="dropdown-item" @click="handleLogout">Log out</button></li>
+                    </ul>
+                    </li>
+
                 </ul>
             </div>
         </div>
