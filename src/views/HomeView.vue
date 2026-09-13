@@ -1,12 +1,17 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { collection, getDocs } from 'firebase/firestore'
+import { db } from '@/firebase/init'
 
-const events = ref([
-  { id: 1, title: 'Kororoit Creek planting day', date: '2026-09-14', suburb: 'Sunshine', spotsLeft: 12 },
-  { id: 2, title: 'Merri Creek revegetation', date: '2026-09-06', suburb: 'Coburg', spotsLeft: 4 },
-  { id: 3, title: 'Stony Creek street trees', date: '2026-09-21', suburb: 'Footscray', spotsLeft: 27 },
-  { id: 4, title: 'Community garden planting', date: '2026-10-05', suburb: 'Werribee', spotsLeft: 20 }
-])
+const events = ref([]) 
+const loading = ref(true)
+
+onMounted(async () => { 
+  // getDocs is a function that returns a promise, so we need to await it 
+  const snapshot = await getDocs(collection(db, 'events')) 
+  events.value = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) 
+  loading.value = false 
+})
 
 const upcomingEvents = computed(() => {
   // filter is a built in function - runs for each item in array and makes a new array containing whatever meets the the condition
@@ -39,7 +44,9 @@ const upcomingEvents = computed(() => {
   <section class="container py-5">
   <h2 class="h4 mb-4">Upcoming events</h2>
 
-  <div class="row g-4">
+  <div v-if="loading" class="text-body-secondary">Loading events...</div>
+
+  <div v-else class="row g-4">
 
     <div v-for="event in upcomingEvents" :key="event.id" class="col-12 col-sm-6 col-lg-4">
       <div class="card h-100">
