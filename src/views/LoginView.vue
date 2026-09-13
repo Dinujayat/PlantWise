@@ -1,15 +1,21 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { login } from '@/services/authService'
 
-const formData = ref({ username: '', password: '' })
-const errors = ref({ username: null, password: null })
-const submitted = ref(false)
+const router = useRouter()
 
-const validateUsername = (blur) => {
-  if (formData.value.username.trim() === '') {
-    if (blur) errors.value.username = 'Enter your username.'
+const formData = ref({ email: '', password: '' })
+const errors = ref({ email: null, password: null })
+const formError = ref(null)
+const loading = ref(false)
+
+const validateEmail = (blur) => {
+  const email = formData.value.email.trim()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    if (blur) errors.value.email = 'Enter a valid email address.'
   } else {
-    errors.value.username = null
+    errors.value.email = null
   }
 }
 
@@ -21,15 +27,27 @@ const validatePassword = (blur) => {
   }
 }
 
-const submitForm = () => {
-  validateUsername(true)
+const submitForm = async () => {
+  formError.value = null
+  validateEmail(true)
   validatePassword(true)
 
   const hasErrors = Object.values(errors.value).some((m) => m !== null)
   if (hasErrors) return
 
-  submitted.value = true
+  formData.value.email = formData.value.email.trim() 
+  loading.value = true
+
+  try { 
+    await login(formData.value.email, formData.value.password) 
+    router.push('/') // Redirect to home page after successful login
+  } catch { 
+    formError.value = 'Incorrect email or password.' 
+  } finally { 
+    loading.value = false 
+  }
 }
+
 </script>
 
 <template>
@@ -39,23 +57,19 @@ const submitForm = () => {
 
         <h1 class="h3 mb-4">Log in</h1>
 
-        <div v-if="submitted" class="alert alert-success" role="alert">
-          Logged in as {{ formData.username }}.
-        </div>
-
-        <form v-else novalidate @submit.prevent="submitForm">
+        <form novalidate @submit.prevent="submitForm">
 
           <div class="mb-3">
-            <label for="loginUsername" class="form-label">Username</label>
+            <label for="loginEmail" class="form-label">Email</label>
             <input
-              id="loginUsername"
-              v-model="formData.username"
-              type="text"
+              id="loginEmail"
+              v-model="formData.email"
+              type="email"
               class="form-control"
-              @blur="() => validateUsername(true)"
-              @input="() => validateUsername(false)"
+              @blur="() => validateEmail(true)"
+              @input="() => validateEmail(false)"
             >
-            <div v-if="errors.username" class="text-danger small mt-1">{{ errors.username }}</div>
+            <div v-if="errors.email" class="text-danger small mt-1">{{ errors.email }}</div>
           </div>
 
           <div class="mb-4">
@@ -71,7 +85,8 @@ const submitForm = () => {
             <div v-if="errors.password" class="text-danger small mt-1">{{ errors.password }}</div>
           </div>
 
-          <button type="submit" class="btn btn-plantwise w-100">Log in</button>
+          <div v-if="formError" class="alert alert-danger">{{ formError }}</div>
+          <button type="submit" class="btn btn-plantwise w-100" :disabled="loading"> {{ loading ? 'Logging in...' : 'Log in' }} </button>
 
           <p class="text-center small mt-3 mb-0">
             New here? <RouterLink to="/register">Create an account</RouterLink>
