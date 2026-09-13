@@ -1,4 +1,5 @@
 <script setup>
+import RatingDisplay from '@/components/RatingDisplay.vue'
 import { ref, computed, onMounted } from 'vue'
 import { collection, getDocs } from 'firebase/firestore'
 import { db } from '@/firebase/init'
@@ -49,13 +50,16 @@ const upcomingEvents = computed(() => {
   <div v-else class="row g-4">
 
     <div v-for="event in upcomingEvents" :key="event.id" class="col-12 col-sm-6 col-lg-4">
-      <div class="card h-100">
-        <div class="card-body">
-          <p class="text-body-secondary small mb-1">{{ event.date }}</p>
-          <h3 class="h6">{{ event.title }}</h3>
-          <p class="text-body-secondary small mb-0">{{ event.suburb }} - {{ event.spotsLeft }}  spots left</p>
+      <RouterLink :to="`/events/${event.id}`" class="text-decoration-none text-body">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="text-body-secondary small mb-1">{{ event.date }}</p>
+            <h3 class="h6">{{ event.title }}</h3>
+            <p class="text-body-secondary small mb-0">{{ event.suburb }} - {{ event.spotsLeft }}  spots left</p>
+            <RatingDisplay :event-id="event.id" />
+          </div>
         </div>
-      </div>
+      </RouterLink>
     </div>
 
   </div>

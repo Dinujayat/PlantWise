@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
 import AdminView from '@/views/AdminView.vue'
+import EventView from '@/views/EventView.vue'
 import {authReady, isLoggedIn, role} from '@/stores/auth'
 
 const router = createRouter({
@@ -31,6 +32,11 @@ const router = createRouter({
         requiresAuth: true, 
         role: 'admin' 
       } 
+    },
+    { 
+      path: '/events/:id', 
+      name: 'event', 
+      component: EventView 
     }
   ],
 })
