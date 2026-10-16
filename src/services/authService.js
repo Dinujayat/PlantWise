@@ -1,5 +1,5 @@
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { doc, setDoc } from 'firebase/firestore'
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
+import { doc, setDoc, getDoc } from 'firebase/firestore'
 import { auth, db } from '@/firebase/init'
 
 export const register = async ({ email, password, username, suburb }) => {
@@ -23,3 +23,24 @@ export const login = async (email, password) => {
 }
 
 export const logout =  () => signOut(auth)
+
+export const signInWithGoogle = async () => {
+  const provider = new GoogleAuthProvider()
+  provider.setCustomParameters({ prompt: 'select_account' })
+  const result = signInWithPopup(auth, provider)
+  const user = result.user
+
+  const userRef = doc(db, 'users', user.uid)
+  const snapshot = await getDoc(userRef)
+
+  if (!snapshot.exists()) { 
+    await setDoc(userRef, { 
+      email: user.email, 
+      username: user.displayName || user.email.split('@')[0], 
+      suburb: '', 
+      role: 'user', // must be 'user' or the Firestore rules reject it 
+      createdAt: new Date() 
+    }) 
+  } 
+  return user 
+}
