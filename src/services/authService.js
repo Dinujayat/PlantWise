@@ -27,7 +27,7 @@ export const logout =  () => signOut(auth)
 export const signInWithGoogle = async () => {
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
-  const result = signInWithPopup(auth, provider)
+  const result = await signInWithPopup(auth, provider)
   const user = result.user
 
   const userRef = doc(db, 'users', user.uid)

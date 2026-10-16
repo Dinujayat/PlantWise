@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { login } from '@/services/authService'
+import { login, signInWithGoogle } from '@/services/authService'
 
 const router = useRouter()
 
@@ -48,6 +48,24 @@ const submitForm = async () => {
   }
 }
 
+const googleSignIn = async () => {
+  formError.value = null
+  loading.value = true
+
+  try {
+    await signInWithGoogle()
+    router.push('/')
+  } catch (error) {
+    const cancelled = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request']
+    console.error('Google sign-in error:', error.code, error)
+    if (!cancelled.includes(error.code)) {
+      formError.value = 'Google sign-in failed. Please try again.'
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
 </script>
 
 <template>
@@ -87,7 +105,20 @@ const submitForm = async () => {
 
           <div v-if="formError" class="alert alert-danger">{{ formError }}</div>
           <button type="submit" class="btn btn-plantwise w-100" :disabled="loading"> {{ loading ? 'Logging in...' : 'Log in' }} </button>
+          <div class="d-flex align-items-center my-3">
+            <hr class="flex-grow-1">
+            <span class="px-2 text-muted small">or</span>
+            <hr class="flex-grow-1">
+          </div>
 
+          <button
+            type="button"
+            class="btn btn-outline-secondary w-100"
+            :disabled="loading"
+            @click="googleSignIn"
+          >
+          <i class="bi bi-google me-2" aria-hidden="true"></i>Continue with Google
+          </button>
           <p class="text-center small mt-3 mb-0">
             New here? <RouterLink to="/register">Create an account</RouterLink>
           </p>
