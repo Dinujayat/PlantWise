@@ -5,6 +5,7 @@ import RegisterView from '@/views/RegisterView.vue'
 import AdminView from '@/views/AdminView.vue'
 import EventView from '@/views/EventView.vue'
 import {authReady, isLoggedIn, role} from '@/stores/auth'
+import MyEventsView from '@/views/MyEventsView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -37,6 +38,14 @@ const router = createRouter({
       path: '/events/:id', 
       name: 'event', 
       component: EventView 
+    },
+    { 
+      path: '/my-events', 
+      name: 'my-events', 
+      component: MyEventsView, 
+      meta: { 
+        requiresAuth: true 
+      } 
     }
   ],
 })

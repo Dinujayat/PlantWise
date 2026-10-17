@@ -46,7 +46,7 @@ const handleLogout = async () => {
                         <li v-if="role === 'admin'">
                             <RouterLink class="dropdown-item" to="/admin">Dashboard</RouterLink>
                         </li>
-                        <li><RouterLink class="dropdown-item" to="/">Events</RouterLink></li>
+                        <li><RouterLink class="dropdown-item" to="/my-events">My Events</RouterLink></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><button class="dropdown-item" @click="handleLogout">Log out</button></li>
                     </ul>
