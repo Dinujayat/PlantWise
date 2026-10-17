@@ -83,6 +83,7 @@ async function handleCancel(eventId) {
         sortField="date"
         :sortOrder="1"
         stripedRows
+        :tableStyle="{ minWidth: '50rem' }"
       >
         <template #empty>
           No events found. <RouterLink to="/">Find an event</RouterLink>
