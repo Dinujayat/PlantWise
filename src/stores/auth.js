@@ -6,21 +6,21 @@ import { auth, db } from '@/firebase/init'
 // Reactive references to hold the current user, username, and role
 // basically whos logged in and what their role is,
 // and these are being imported into the header, rating stars and router for access.
-export const user = ref(null)
-export const username = ref(null)
-export const role = ref(null)
+const user = ref(null)
+const username = ref(null)
+const role = ref(null)
 
 // since isLoggedIn is a computed property, it will automatically update whenever the user ref changes.
-export const isLoggedIn = computed(() => user.value !== null)
+const isLoggedIn = computed(() => user.value !== null)
 
 // authReady is a promise that the router waits on before allowing the user to navigate to any page.
 let resolveReady
-export const authReady = new Promise((resolve) => { resolveReady = resolve })
+const authReady = new Promise((resolve) => { resolveReady = resolve })
 
 // Holds the function that stops listening to the current user's profile.
 let stopProfileListener = null
 
-export const initAuth = () => {
+const initAuth = () => {
   // Runs once on page load, and again every time someone logs in or out.
   onAuthStateChanged(auth, (firebaseUser) => {
 
@@ -67,3 +67,5 @@ export const initAuth = () => {
     )
   })
 }
+
+export { user, username, role, isLoggedIn, authReady, initAuth }
