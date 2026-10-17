@@ -1,5 +1,9 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https')
 const { defineSecret } = require('firebase-functions/params')
+const { initializeApp } = require('firebase-admin/app')
+const { getFirestore } = require('firebase-admin/firestore')
+
+initializeApp()
 
 const brevoKey = defineSecret('BREVO_API_KEY')
 const senderEmail = defineSecret('SENDER_EMAIL')
