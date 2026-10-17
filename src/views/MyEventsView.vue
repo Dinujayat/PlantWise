@@ -12,11 +12,10 @@ const today = new Date().toLocaleDateString('en-CA')
 
 const columns = [
   { key: 'title', label: 'Event', searchable: true },
-  { key: 'date', label: 'Date', sortable: true },
-  { key: 'suburb', label: 'Suburb' },
-  { key: 'status', label: 'Status', sortable: true }
+  { key: 'date', label: 'Date', sortable: true, searchable: true },
+  { key: 'suburb', label: 'Suburb', searchable: true },
+  { key: 'status', label: 'Status', sortable: true, searchable: true }
 ]
-
 // add a status to each event so it can be shown, sorted and searched
 const rows = computed(() =>
   events.value.map((event) => ({
