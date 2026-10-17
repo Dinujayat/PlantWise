@@ -1,16 +1,13 @@
 <script setup>
 import RatingDisplay from '@/components/RatingDisplay.vue'
 import { ref, computed, onMounted } from 'vue'
-import { collection, getDocs } from 'firebase/firestore'
-import { db } from '@/firebase/init'
+import { getAllEvents } from '@/services/eventService'
 
 const events = ref([]) 
 const loading = ref(true)
 
 onMounted(async () => { 
-  // getDocs is a function that returns a promise, so we need to await it 
-  const snapshot = await getDocs(collection(db, 'events')) 
-  events.value = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) 
+  events.value = await getAllEvents()
   loading.value = false 
 })
 

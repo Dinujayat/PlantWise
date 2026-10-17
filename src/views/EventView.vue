@@ -1,19 +1,29 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { doc, getDoc } from 'firebase/firestore'
-import { db } from '@/firebase/init'
+
 import RatingStars from '@/components/RatingStars.vue'
+import { getEvent } from '@/services/eventService'
 
 const route = useRoute()
 const event = ref(null)
 const loading = ref(true)
 
-onMounted(async () => {
-  const snap = await getDoc(doc(db, 'events', route.params.id))
-  if (snap.exists()) event.value = { id: snap.id, ...snap.data() }
+async function loadEvent(id) {
+  loading.value = true
+  event.value = await getEvent(id)
   loading.value = false
+}
+
+onMounted(() => {
+  loadEvent(route.params.id)
 })
+
+// Watch for changes in the route parameter and reload the event when it changes.
+watch(() => route.params.id, (newId) => {
+  loadEvent(newId)
+})
+
 </script>
 
 <template>

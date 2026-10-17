@@ -1,5 +1,6 @@
 import { collection, doc, getDocs, setDoc, deleteDoc } from 'firebase/firestore'
 import { db } from '@/firebase/init'
+import { getAllEvents } from '@/services/eventService'
 
 // Fetch all ratings for a given event, and return the average score, count of ratings, and an array of individual scores
 export const fetchRatings = async (eventId) => {
@@ -11,6 +12,7 @@ export const fetchRatings = async (eventId) => {
     : 0
   return { average, count, scores }
 }
+
 
 
 // Save a rating for a given event and user
@@ -28,16 +30,16 @@ export const removeRating = async (eventId, uid) => {
 
 // Fetch a report of all events with their average ratings and rating counts
 export const fetchEventReport = async () => {
-  const eventsSnap = await getDocs(collection(db, 'events'))
+  const events = await getAllEvents()
 
   const rows = await Promise.all(
-    eventsSnap.docs.map(async (eventDoc) => {
-      const { average, count } = await fetchRatings(eventDoc.id)
+    events.map(async (event) => {
+      const { average, count } = await fetchRatings(event.id)
       return {
-        id: eventDoc.id,
-        title: eventDoc.data().title,
-        suburb: eventDoc.data().suburb,
-        date: eventDoc.data().date,
+        id: event.id,
+        title: event.title,
+        suburb: event.suburb,
+        date: event.date,
         average,
         count
       }
