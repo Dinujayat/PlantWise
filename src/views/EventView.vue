@@ -6,7 +6,7 @@ import RatingStars from '@/components/RatingStars.vue'
 import { getEvent } from '@/services/eventService'
 import { isRegistered, registerForEvent } from '@/services/registrationService'
 import { user, username, isLoggedIn, authReady } from '@/stores/auth'
-
+import { sendConfirmationEmail } from '@/services/emailService'
 
 const route = useRoute()
 const event = ref(null)
@@ -41,7 +41,18 @@ async function handleRegister() {
   } catch (error) {
     console.error(error)
     message.value = 'Could not register. The event might be full.'
+    return
   }
+
+  // send a confirmation email to the user. keeping this separate from the registration process so that if the email fails, the user is still registered.
+  try {
+    await sendConfirmationEmail(event.value)
+    message.value = "You're registered! A confirmation email is on its way."
+  } catch (error) {
+    console.error(error)
+    message.value = "You're registered! However, we could not send a confirmation email."
+  }
+
 }
 
 onMounted(() => {
