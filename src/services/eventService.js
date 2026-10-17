@@ -1,0 +1,14 @@
+import { doc, getDoc, collection, getDocs } from 'firebase/firestore'
+import { db } from '@/firebase/init'
+
+// Get one event by its ID. Returns null if it doesn't exist.
+export const getEvent = async (id) => {
+  const snap = await getDoc(doc(db, 'events', id))
+  return snap.exists() ? { id: snap.id, ...snap.data() } : null
+}
+
+// Get every event in the collection.
+export const getAllEvents = async () => {
+  const snapshot = await getDocs(collection(db, 'events'))
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+}
