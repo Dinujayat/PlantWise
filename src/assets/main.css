@@ -33,3 +33,8 @@
   box-shadow: 0 0 0 0.1rem rgba(15, 110, 86, 0.3);
   outline: none;
 }
+
+/* PrimeVue tables: put the page buttons on the right */
+.p-datatable .p-paginator {
+  justify-content: flex-end;
+}
