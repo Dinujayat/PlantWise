@@ -53,3 +53,34 @@ exports.sendConfirmationEmail = onCall(
     return { sent: true }
   }
 )
+
+// admins can change another user's role (user / organiser / admin)
+exports.setUserRole = onCall(
+  { region: 'australia-southeast1' },
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError('unauthenticated', 'Please log in first.')
+    }
+
+    const db = getFirestore()
+
+    // only admins can change roles
+    const caller = await db.doc(`users/${request.auth.uid}`).get()
+    if (caller.data()?.role !== 'admin') {
+      throw new HttpsError('permission-denied', 'Only admins can change roles.')
+    }
+
+    const { uid, role } = request.data
+
+    if (!['user', 'organiser', 'admin'].includes(role)) {
+      throw new HttpsError('invalid-argument', 'That role does not exist.')
+    }
+
+    if (uid === request.auth.uid) {
+      throw new HttpsError('failed-precondition', "You can't change your own role.")
+    }
+
+    await db.doc(`users/${uid}`).update({ role }) // update the user's role in Firestore
+    return { updated: true }
+  }
+)
