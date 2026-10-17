@@ -1,52 +1,52 @@
 <script setup>
-    import { ref, computed, onMounted } from 'vue'
-    import DataTable from 'primevue/datatable'
-    import Column from 'primevue/column'
-    import { FilterMatchMode } from '@primevue/core/api'
-    import { user } from '@/stores/auth'
-    import { getAllUsers, setUserRole } from '@/services/userService'
+import { ref, computed, onMounted } from 'vue'
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
+import { FilterMatchMode } from '@primevue/core/api'
+import { user } from '@/stores/auth'
+import { getAllUsers, setUserRole } from '@/services/userService'
 
-    const users = ref([])
-    const loading = ref(true)
-    const message = ref('')
-    const roles = ['user', 'organiser', 'admin']
+const users = ref([])
+const loading = ref(true)
+const message = ref('')
+const roles = ['user', 'organiser', 'admin']
 
-    // search by individual column
-    const searchColumns = [
-    { field: 'username', label: 'Username' },
-    { field: 'email', label: 'Email' },
-    { field: 'role', label: 'Role' }
-    ]
-    const searchBy = ref('username')
-    const searchTerm = ref('')
+// search by individual column
+const searchColumns = [
+{ field: 'username', label: 'Username' },
+{ field: 'email', label: 'Email' },
+{ field: 'role', label: 'Role' }
+]
+const searchBy = ref('username')
+const searchTerm = ref('')
 
-    const filters = computed(() => ({
-    [searchBy.value]: { value: searchTerm.value, matchMode: FilterMatchMode.CONTAINS }
-    }))
+const filters = computed(() => ({
+[searchBy.value]: { value: searchTerm.value, matchMode: FilterMatchMode.CONTAINS }
+}))
 
-    onMounted(async () => {
-    try {
-        users.value = await getAllUsers()
-    } catch (error) {
-        console.error(error)
-        message.value = 'Could not load users.'
-    }
-    loading.value = false
-    })
+onMounted(async () => {
+try {
+    users.value = await getAllUsers()
+} catch (error) {
+    console.error(error)
+    message.value = 'Could not load users.'
+}
+loading.value = false
+})
 
-    async function changeRole(row, newRole) {
-    const oldRole = row.role
-    row.role = newRole // show the change straight away
-    message.value = ''
-    try {
-        await setUserRole(row.id, newRole)
-        message.value = `${row.username} is now ${newRole}.`
-    } catch (error) {
-        console.error(error)
-        row.role = oldRole // put it back if it failed
-        message.value = error.message
-    }
-    }
+async function changeRole(row, newRole) {
+const oldRole = row.role
+row.role = newRole // show the change straight away
+message.value = ''
+try {
+    await setUserRole(row.id, newRole)
+    message.value = `${row.username} is now ${newRole}.`
+} catch (error) {
+    console.error(error)
+    row.role = oldRole // put it back if it failed
+    message.value = error.message
+}
+}
 </script>
 
 <template>
