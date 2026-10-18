@@ -2,8 +2,18 @@
 import { isLoggedIn, username, role } from '@/stores/auth'
 import { logout } from '@/services/authService'
 import { useRouter } from 'vue-router'
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 const router = useRouter()
+
+const route = useRoute()
+const menuOpen = ref(false)
+
+// close the mobile menu whenever going to a new page
+watch(() => route.fullPath, () => {
+  menuOpen.value = false
+})
 
 const handleLogout = async () => {
   await logout()
@@ -15,13 +25,13 @@ const handleLogout = async () => {
 <template>
     <nav class="navbar navbar-expand-lg bg-body-tertiary sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="#">
+            <RouterLink class="navbar-brand" to="/">
                 <img src="@/assets/plantwise-logo.svg" alt="PlantWise" height="48">
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo02" aria-controls="navbarTogglerDemo02" aria-expanded="false" aria-label="Toggle navigation">
+            </RouterLink>
+            <button class="navbar-toggler" type="button" aria-controls="navbarTogglerDemo02" :aria-expanded="menuOpen" aria-label="Toggle navigation" @click="menuOpen = !menuOpen">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarTogglerDemo02">
+            <div class="collapse navbar-collapse" :class="{ show: menuOpen }" id="navbarTogglerDemo02">
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
                     <li class="nav-item">
                         <RouterLink class="nav-link" to="/" exact-active-class="active">Home</RouterLink>
@@ -52,7 +62,7 @@ const handleLogout = async () => {
                         <li v-if="role === 'organiser' || role === 'admin'">
                             <RouterLink class="dropdown-item" to="/create-event">Create event</RouterLink>
                         </li>
-                        <li v-if="role === 'user'"">
+                        <li v-if="role === 'user'">
                             <RouterLink class="dropdown-item" to="/my-events">My Events </RouterLink>
                         </li>
                         <li><hr class="dropdown-divider"></li>
