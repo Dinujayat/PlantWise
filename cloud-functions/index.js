@@ -1,7 +1,7 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https')
 const { defineSecret } = require('firebase-functions/params')
 const { initializeApp } = require('firebase-admin/app')
-const { getFirestore } = require('firebase-admin/firestore')
+const { getFirestore, FieldValue } = require('firebase-admin/firestore')
 
 initializeApp()
 
@@ -86,5 +86,65 @@ exports.setUserRole = onCall(
 
     await db.doc(`users/${uid}`).update({ role }) // update the user's role in Firestore
     return { updated: true }
+  }
+)
+
+// organisers and admins can create a new event
+exports.createEvent = onCall(
+  { region: 'australia-southeast1' },
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError('unauthenticated', 'Please log in first.')
+    }
+
+    const db = getFirestore()
+
+    // only organisers and admins can create events
+    const caller = await db.doc(`users/${request.auth.uid}`).get()
+    const role = caller.data()?.role
+    if (role !== 'organiser' && role !== 'admin') {
+      throw new HttpsError('permission-denied', 'Only organisers can create events.')
+    }
+
+    const { title, description, date, capacity, address, suburb, lat, lng } = request.data
+
+    // checking the details - making sure all the needed fields are filled in and valid
+    if (!title || !date || !address || lat == null || lng == null) {
+      throw new HttpsError('invalid-argument', 'Please fill in every field and pick an address from the list.')
+    }
+
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' })
+    if (date < today) {
+      throw new HttpsError('invalid-argument', 'The event date cannot be in the past.')
+    }
+
+    if (!Number.isInteger(capacity) || capacity < 10 || capacity > 50) {
+      throw new HttpsError('invalid-argument', 'Capacity must be between 10 and 50 people.')
+    }
+
+    // not allowing two events in the same suburb on the same day
+    const clash = await db.collection('events')
+      .where('suburb', '==', suburb)
+      .where('date', '==', date)
+      .get()
+
+    if (!clash.empty) {
+      throw new HttpsError('already-exists', `There is already an event in ${suburb} on ${date}.`)
+    }
+
+    const newEvent = await db.collection('events').add({
+      title,
+      description,
+      date,
+      suburb,
+      address,
+      lat,
+      lng,
+      spotsLeft: capacity,
+      organiserId: request.auth.uid,
+      createdAt: FieldValue.serverTimestamp()
+    })
+
+    return { id: newEvent.id }
   }
 )
