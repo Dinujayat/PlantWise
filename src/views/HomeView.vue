@@ -2,22 +2,55 @@
 import RatingDisplay from '@/components/RatingDisplay.vue'
 import { ref, computed, onMounted } from 'vue'
 import { getAllEvents } from '@/services/eventService'
+import { useRouter } from 'vue-router'
+import AutoComplete from 'primevue/autocomplete'
 
 const events = ref([]) 
 const loading = ref(true)
+const suburb = ref('')
+const searchError = ref('')
+
+const router = useRouter()
+// suburb suggestions for the search bar 
+const suburbs = computed(() => [...new Set(futureEvents.value.map((event) => event.suburb))].sort())
+
+const suggestions = ref([])
+
+// PrimeVue calls this as the user types - event.query is what they've typed
+function searchSuburbs(event) {
+  const typed = event.query.toLowerCase()
+  suggestions.value = suburbs.value.filter((s) => s.toLowerCase().includes(typed))
+}
 
 onMounted(async () => { 
   events.value = await getAllEvents()
   loading.value = false 
 })
 
+const today = new Date().toLocaleDateString('en-CA')
+
+// events that haven't happened yet
+const futureEvents = computed(() => events.value.filter((event) => event.date >= today))
+
 const upcomingEvents = computed(() => {
   // filter is a built in function - runs for each item in array and makes a new array containing whatever meets the the condition
-  const available = events.value.filter(event => event.spotsLeft > 0)
+  const available = futureEvents.value.filter(event => event.spotsLeft > 0)
   // substracting the dates gives the difference in milli seconds, if negative value 'a' comes first, if positive 'b' 
   const sorted = available.sort((a, b) => new Date(a.date) - new Date(b.date))
   return sorted.slice(0, 3)
 })
+
+function findEvents() {
+  searchError.value = ''
+  const match = suburbs.value.find((s) => s.toLowerCase() === suburb.value.trim().toLowerCase())
+
+  if (!match) {
+    searchError.value = 'No upcoming events in that suburb yet. Pick one from the list.'
+    return
+  }
+
+  router.push({ path: '/events', query: { suburb: match } })
+}
 
 </script>
 
@@ -30,10 +63,19 @@ const upcomingEvents = computed(() => {
 
       <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
-          <div class="input-group input-group-lg">
-            <input type="text" class="form-control" placeholder="Enter your suburb" aria-label="Enter your suburb">
-            <button class="btn btn-plantwise" type="button">Find events</button>
-          </div>
+            <form class="d-flex search-box" role="search" @submit.prevent="findEvents">
+            <label for="suburb-search" class="visually-hidden">Your suburb</label>
+            <AutoComplete
+              v-model="suburb"
+              :suggestions="suggestions"
+              @complete="searchSuburbs"
+              inputId="suburb-search"
+              placeholder="Enter your suburb"
+              fluid
+            />
+            <button class="btn btn-plantwise btn-lg rounded-start-0" type="submit">Find events</button>
+          </form>
+          <p v-if="searchError" class="fw-semibold mt-2 mb-0" role="alert">{{ searchError }}</p>
         </div>
       </div>
     </div>
@@ -77,4 +119,17 @@ const upcomingEvents = computed(() => {
   inset: 0;
   background: rgba(15, 110, 59, 0.328);
 }
+
+/* make the PrimeVue input fill the space and join onto the button */
+.search-box :deep(.p-autocomplete) {
+  flex: 1;
+}
+
+.search-box :deep(.p-autocomplete-input) {
+  font-size: 1.25rem;
+  padding: 0.5rem 1rem;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
 </style>
