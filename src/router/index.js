@@ -33,7 +33,7 @@ const router = createRouter({
       component: AdminView, 
       meta: { 
         requiresAuth: true, 
-        role: 'admin' 
+        roles: ['admin'] 
       } 
     },
     { 
@@ -55,7 +55,7 @@ const router = createRouter({
       component: ManageUsersView,
       meta: { 
         requiresAuth: true, 
-        role: 'admin' }
+        roles: ['admin'] }
     },
     {
       path: '/events',
@@ -72,9 +72,11 @@ router.beforeEach(async (to) => {
   await authReady // Wait for Firebase auth state to be initialized
 
   if (!isLoggedIn.value) return { name: 'login' }
-  if (to.meta.role && role.value !== to.meta.role) return { name: 'home' }
 
+  // from a list of roles in the route's meta, check if the user's role is included
+  if (to.meta.roles && !to.meta.roles.includes(role.value)) return { name: 'home' }
   return true
+
 })
 
 export default router
