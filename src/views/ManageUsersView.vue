@@ -4,12 +4,26 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import { FilterMatchMode } from '@primevue/core/api'
 import { user } from '@/stores/auth'
-import { getAllUsers, setUserRole } from '@/services/userService'
+import { getAllUsers, setUserRole, sendBulkEmail } from '@/services/userService'
 
 const users = ref([])
 const loading = ref(true)
 const message = ref('')
 const roles = ['user', 'organiser', 'admin']
+
+// for bulk email purposes.
+const selectedUsers = ref([])
+const showEmail = ref(false)
+const subject = ref('')
+const emailBody = ref('')
+
+async function handleBulkEmail() {
+  const emails = selectedUsers.value.map((u) => u.email)
+  await sendBulkEmail({ emails, subject: subject.value, message: emailBody.value })
+  message.value = `Email sent to ${emails.length} users.`
+  showEmail.value = false
+  selectedUsers.value = []
+}
 
 // search by individual column
 const searchColumns = [
@@ -58,6 +72,20 @@ try {
     <div v-else>
       <div v-if="message" class="alert alert-info py-2" role="status">{{ message }}</div>
 
+      <div class="text-end mb-2">
+        <button v-if="selectedUsers.length" class="btn btn-plantwise" @click="showEmail = true">
+          Send email ({{ selectedUsers.length }})
+        </button>
+      </div>
+
+      <form v-if="showEmail" class="card card-body mb-3" @submit.prevent="handleBulkEmail">
+        <label for="subject" class="form-label">Subject</label>
+        <input id="subject" v-model="subject" class="form-control mb-2" required>
+        <label for="email-body" class="form-label">Message</label>
+        <textarea id="email-body" v-model="emailBody" class="form-control mb-2" rows="4" required></textarea>
+        <button type="submit" class="btn btn-plantwise">Send</button>
+      </form>
+
       <div class="input-group mb-3">
         <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
         <select v-model="searchBy" class="form-select flex-grow-0 w-auto" aria-label="Search in column">
@@ -75,9 +103,12 @@ try {
         :sortOrder="1"
         stripedRows
         :tableStyle="{ minWidth: '40rem' }"
+        v-model:selection="selectedUsers"
+        dataKey="id"
       >
         <template #empty>No users found.</template>
 
+        <Column selectionMode="multiple" />
         <Column field="username" header="Username" sortable />
         <Column field="email" header="Email" sortable />
         <Column field="suburb" header="Suburb" sortable />
