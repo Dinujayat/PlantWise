@@ -8,6 +8,7 @@ import {authReady, isLoggedIn, role} from '@/stores/auth'
 import MyEventsView from '@/views/MyEventsView.vue'
 import ManageUsersView from '@/views/ManageUsersView.vue'
 import SuburbEventsView from '@/views/SuburbEventsView.vue'
+import CreateEventView from '@/views/CreateEventView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -61,7 +62,16 @@ const router = createRouter({
       path: '/events',
       name: 'suburb-events',
       component: SuburbEventsView
-    }
+    },
+     {
+      path: '/create-event',
+      name: 'create-event',
+      component: CreateEventView,
+      meta: {
+        requiresAuth: true,
+        roles: ['organiser', 'admin']
+      }
+    },
   ],
 })
 
