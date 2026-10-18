@@ -13,7 +13,7 @@ const handleLogout = async () => {
 </script>
 
 <template>
-    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary sticky-top">
         <div class="container">
             <a class="navbar-brand" href="#">
                 <img src="@/assets/plantwise-logo.svg" alt="PlantWise" height="48">
