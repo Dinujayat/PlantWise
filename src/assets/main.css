@@ -38,3 +38,7 @@
 .p-datatable .p-paginator {
   justify-content: flex-end;
 }
+
+html, body {
+  overscroll-behavior-y: none;
+}

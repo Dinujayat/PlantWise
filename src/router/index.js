@@ -49,7 +49,8 @@ const router = createRouter({
       name: 'my-events', 
       component: MyEventsView, 
       meta: { 
-        requiresAuth: true 
+        requiresAuth: true,
+        roles: ['user'] 
       } 
     },
     {
