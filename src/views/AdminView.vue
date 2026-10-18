@@ -131,8 +131,8 @@ const chartOptions = {
     <p v-if="loading" class="text-body-secondary">Loading report...</p>
     
     <div v-else>
-
-            <div class="row g-3 mb-4">
+      <h1 class="h3 mb-4">Overview</h1>
+      <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
           <div class="card text-center">
             <div class="card-body">
