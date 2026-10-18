@@ -24,13 +24,19 @@ async function start(position) {
   // upcoming events, closest to the user first
   const today = new Date().toLocaleDateString('en-CA')
   const allEvents = await getAllEvents()
-  events.value = allEvents
-    .filter((event) => event.lat && event.date >= today)
-    .sort((a, b) => userLocation.distanceTo(new mapboxgl.LngLat(a.lng, a.lat)) - userLocation.distanceTo(new mapboxgl.LngLat(b.lng, b.lat)))
 
-  // start with the event the user clicked on
-  index.value = events.value.findIndex((event) => event.id === route.params.id)
-  if (index.value === -1) index.value = 0
+  // only keep events in the same suburb as the event the user clicked
+  const suburb = allEvents.find((event) => event.id === route.params.id)?.suburb
+
+  const sorted = allEvents
+    .filter((event) => event.lat && event.date >= today && event.suburb === suburb)
+    .sort((a, b) => userLocation.distanceTo(new mapboxgl.LngLat(a.lng, a.lat)) - userLocation.distanceTo(new mapboxgl.LngLat(b.lng, b.lat)))
+    
+  // the event the user clicked goes first, then every other event closest first
+  const clicked = sorted.filter((event) => event.id === route.params.id)
+  const others = sorted.filter((event) => event.id !== route.params.id)
+  events.value = [...clicked, ...others]
+  index.value = 0
 
   // blue pin for the user, green pin for the event, and the route line
   new mapboxgl.Marker({ color: '#0d6efd' }).setLngLat(userLocation).addTo(map)
@@ -41,22 +47,28 @@ async function start(position) {
   showRoute()
 }
 
-// get the walking route from mapbox and draw it
-async function showRoute() {
-  const event = events.value[index.value]
-  const url = `https://api.mapbox.com/directions/v5/mapbox/walking/${userLocation.lng},${userLocation.lat};${event.lng},${event.lat}?geometries=geojson&access_token=${mapboxgl.accessToken}`
-
+// ask mapbox for a route to the event (profile is 'walking' or 'driving')
+async function getRoute(profile, event) {
+  const url = `https://api.mapbox.com/directions/v5/mapbox/${profile}/${userLocation.lng},${userLocation.lat};${event.lng},${event.lat}?geometries=geojson&access_token=${mapboxgl.accessToken}`
   const res = await fetch(url)
   const data = await res.json()
-  const best = data.routes[0]
+  return data.routes[0]
+}
+
+// get the driving and walking routes, then draw the driving one
+async function showRoute() {
+  const event = events.value[index.value]
+  const drive = await getRoute('driving', event)
+  const walk = await getRoute('walking', event)
 
   trip.value = {
-    km: (best.distance / 1000).toFixed(1),
-    mins: Math.round(best.duration / 60)
+    km: (drive.distance / 1000).toFixed(1),
+    driveMins: Math.round(drive.duration / 60),
+    walkMins: Math.round(walk.duration / 60)
   }
 
   eventMarker.setLngLat([event.lng, event.lat])
-  map.getSource('route').setData(best.geometry)
+  map.getSource('route').setData(drive.geometry)
   map.fitBounds(new mapboxgl.LngLatBounds().extend(userLocation).extend([event.lng, event.lat]), { padding: 80 })
 }
 
@@ -73,7 +85,7 @@ onMounted(() => {
     zoom: 10
   })
 
-  // once the map is ready, ask for the user's location
+  // once the map is ready, asking for the user's location
   map.on('load', () => {
     navigator.geolocation.getCurrentPosition(start, () => {
       error.value = 'Please allow location access and refresh to see directions.'
@@ -94,13 +106,13 @@ onUnmounted(() => map.remove())
       <h2 class="h5">
         <RouterLink :to="`/events/${events[index].id}`">{{ events[index].title }}</RouterLink>
       </h2>
-      <p aria-live="polite">{{ events[index].suburb }} · {{ trip.km }} km · {{ trip.mins }} min walk</p>
+        <p aria-live="polite">{{ events[index].suburb }} | {{ trip.km }} km | {{ trip.driveMins }} min drive | {{ trip.walkMins }} min walk</p>
       <button class="btn btn-outline-secondary" :disabled="events.length < 2" @click="nextEvent">
         Show next closest event
       </button>
     </div>
 
-    <div id="map" role="img" aria-label="Map showing the walking route to the event"></div>
+    <div id="map" role="img" aria-label="Map showing the driving route to the event"></div>
   </div>
 </template>
 
