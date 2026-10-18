@@ -9,6 +9,7 @@ import MyEventsView from '@/views/MyEventsView.vue'
 import ManageUsersView from '@/views/ManageUsersView.vue'
 import SuburbEventsView from '@/views/SuburbEventsView.vue'
 import CreateEventView from '@/views/CreateEventView.vue'
+import DirectionsView from '@/views/DirectionsView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -72,6 +73,11 @@ const router = createRouter({
         roles: ['organiser', 'admin']
       }
     },
+    {
+      path: '/directions/:id',
+      name: 'directions',
+      component: DirectionsView
+    }
   ],
 })
 

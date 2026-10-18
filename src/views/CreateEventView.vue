@@ -15,7 +15,7 @@ const address = ref('')
 const suggestions = ref([])
 const error = ref('')
 
-// get address suggestions from mapbox as the organiser types
+// get address suggestions from mapbox as the user types
 async function searchAddress(event) {
   const url = `https://api.mapbox.com/search/geocode/v6/forward?q=${event.query}&country=au&limit=5&access_token=${token}`
   const res = await fetch(url)
@@ -32,7 +32,7 @@ async function searchAddress(event) {
 async function handleSubmit() {
   error.value = ''
 
-  // address is an object only if they picked one from the list
+  // address is an object only if picked from the list
   if (!address.value.label) {
     error.value = 'Please pick an address from the suggestions.'
     return
