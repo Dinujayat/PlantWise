@@ -27,7 +27,7 @@ const handleLogout = async () => {
                         <RouterLink class="nav-link" to="/" exact-active-class="active">Home</RouterLink>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link " href="#">Impact</a>
+                        <RouterLink class="nav-link" to="/#impact">Impact</RouterLink>
                     </li>
                     <li v-if="!isLoggedIn" class="nav-item mt-2 mt-lg-0 ms-lg-2"> 
                         <RouterLink class="btn btn-outline-plantwise" to="/login">Login</RouterLink> 

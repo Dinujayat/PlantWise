@@ -1,5 +1,6 @@
 <script setup>
 import RatingDisplay from '@/components/RatingDisplay.vue'
+import ImpactSection from '@/components/ImpactSection.vue'
 import { ref, computed, onMounted } from 'vue'
 import { getAllEvents } from '@/services/eventService'
 import { useRouter } from 'vue-router'
@@ -100,10 +101,9 @@ function findEvents() {
         </div>
       </RouterLink>
     </div>
-
   </div>
 </section>
-
+<ImpactSection />
 </template>
 
 <style scoped>

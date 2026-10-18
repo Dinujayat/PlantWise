@@ -86,6 +86,12 @@ const router = createRouter({
       component: ApiDocsView 
     },
   ],
+  scrollBehavior(to) {
+    // scroll to section #impact - leaves room for the sticky navbar
+    if (to.hash) return { el: to.hash, top: 70, behavior: 'smooth' }
+    // every other page starts at the top
+    return { top: 0 }
+  }
 })
 
 // Navigation guard to check authentication and role before each route change
