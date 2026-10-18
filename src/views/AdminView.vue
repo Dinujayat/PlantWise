@@ -6,6 +6,7 @@
   import { fetchEventReport } from '@/services/ratingService'
   import { jsPDF } from 'jspdf'
   import { autoTable } from 'jspdf-autotable'
+  import Chart from 'primevue/chart'
 
   const rows = ref([])
   const loading = ref(true)
@@ -70,21 +71,85 @@
     doc.save('impact-report.pdf')
   }
 
+// which number the chart shows
+const chartMetric = ref('events')
+
+// one bar per suburb, built from the same rows as the table
+const chartData = computed(() => {
+  const suburbs = [...new Set(rows.value.map((r) => r.suburb))].sort()
+
+  const values = suburbs.map((suburb) => {
+    const inSuburb = rows.value.filter((r) => r.suburb === suburb)
+
+    if (chartMetric.value === 'events') {
+      return inSuburb.length
+    }
+
+    // average rating for the suburb, weighted by number of ratings
+    const ratings = inSuburb.reduce((sum, r) => sum + r.count, 0)
+    const total = inSuburb.reduce((sum, r) => sum + r.average * r.count, 0)
+    return ratings ? Number((total / ratings).toFixed(1)) : 0
+  })
+
+  return {
+    labels: suburbs,
+    datasets: [{
+      label: chartMetric.value === 'events' ? 'Events' : 'Average rating',
+      data: values,
+      backgroundColor: '#1f7a4d',
+      maxBarThickness: 50
+    }]
+  }
+})
+
+// clicking a bar filters the table to that suburb
+const chartOptions = {
+  maintainAspectRatio: false, // let us set our own height
+  scales: {
+    y: { beginAtZero: true, ticks: { precision: 0 } } // whole numbers on the side
+  },
+  onClick: (event, bars) => {
+    if (!bars.length) return
+    searchBy.value = 'suburb'
+    searchTerm.value = chartData.value.labels[bars[0].index]
+  }
+}
+
 </script>
 
 <template>
   <div class="container py-5">
-    <h1 class="h3 mb-4">Event ratings report</h1>
 
     <p v-if="loading" class="text-body-secondary">Loading report...</p>
-
+    
     <div v-else>
+      <div class="card mx-auto" style="max-width: 760px">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <label for="chart-metric" class="form-label mb-0">Show:</label>
+            <select id="chart-metric" v-model="chartMetric" class="form-select w-auto">
+              <option value="events">Events per suburb</option>
+              <option value="rating">Average rating per suburb</option>
+            </select>
+          </div>
+
+          <Chart
+            type="bar"
+            :data="chartData"
+            :options="chartOptions"
+            style="height: 260px"
+            aria-label="Bar chart by suburb. Click a bar to filter the table below."
+          />
+          <p class="form-text mb-0">Click a bar to see that suburb's events in the table.</p>
+        </div>
+      </div>
+      <hr class="my-5">
+      <h1 class="h3 mb-4">Event ratings report</h1>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <p class="text-body-secondary mb-0">
           {{ totalRatings }} ratings across {{ rows.length }} events.
           Overall average {{ overallAverage.toFixed(2) }}.
         </p>
-
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-outline-secondary" @click="exportCSV">Export CSV</button>
           <button type="button" class="btn btn-outline-secondary" @click="exportPDF">Export PDF</button>
