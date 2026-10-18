@@ -14,3 +14,5 @@ const setRoleCallable = httpsCallable(functions, 'setUserRole')
 export const setUserRole = async (uid, role) => {
   await setRoleCallable({ uid, role })
 }
+
+export const sendBulkEmail = httpsCallable(functions, 'sendBulkEmail')
