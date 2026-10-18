@@ -148,3 +148,31 @@ exports.createEvent = onCall(
     return { id: newEvent.id }
   }
 )
+
+// for admins to be able to send bulk emails to a list of users.
+exports.sendBulkEmail = onCall(
+  { secrets: [brevoKey, senderEmail], region: 'australia-southeast1' },
+  async (request) => {
+    // only admins can send
+    const caller = await getFirestore().doc(`users/${request.auth?.uid}`).get()
+    if (caller.data()?.role !== 'admin') {
+      throw new HttpsError('permission-denied', 'Only admins can send bulk email.')
+    }
+
+    const { emails, subject, message } = request.data
+
+    // send each person their own copy
+    for (const email of emails) {
+      await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': brevoKey.value(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sender: { name: 'PlantWise', email: senderEmail.value() },
+          to: [{ email }],
+          subject,
+          textContent: message
+        })
+      })
+    }
+  }
+)
