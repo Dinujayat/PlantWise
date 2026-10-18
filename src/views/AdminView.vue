@@ -4,6 +4,8 @@
   import Column from 'primevue/column'
   import { FilterMatchMode } from '@primevue/core/api'
   import { fetchEventReport } from '@/services/ratingService'
+  import { jsPDF } from 'jspdf'
+  import { autoTable } from 'jspdf-autotable'
 
   const rows = ref([])
   const loading = ref(true)
@@ -40,6 +42,34 @@
   const filters = computed(() => ({
     [searchBy.value]: { value: searchTerm.value, matchMode: FilterMatchMode.CONTAINS }
   }))
+
+
+  // using DataTable's built-in functions
+  const dt = ref()
+
+  function exportCSV() {
+    dt.value.exportCSV()
+  }
+
+  function exportPDF() {
+    const doc = new jsPDF()
+    doc.text('PlantWise impact report', 14, 15)
+
+    autoTable(doc, {
+      startY: 20,
+      head: [['Event', 'Suburb', 'Date', 'Average rating', 'Ratings']],
+      body: tableRows.value.map((row) => [
+        row.title,
+        row.suburb,
+        row.date,
+        row.count ? row.average : '-',
+        row.count
+      ])
+    })
+
+    doc.save('impact-report.pdf')
+  }
+
 </script>
 
 <template>
@@ -49,11 +79,17 @@
     <p v-if="loading" class="text-body-secondary">Loading report...</p>
 
     <div v-else>
-      <p class="text-body-secondary">
-        {{ totalRatings }} ratings across {{ rows.length }} events.
-        Overall average {{ overallAverage.toFixed(2) }}.
-      </p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <p class="text-body-secondary mb-0">
+          {{ totalRatings }} ratings across {{ rows.length }} events.
+          Overall average {{ overallAverage.toFixed(2) }}.
+        </p>
 
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary" @click="exportCSV">Export CSV</button>
+          <button type="button" class="btn btn-outline-secondary" @click="exportPDF">Export PDF</button>
+        </div>
+      </div>
       <div class="input-group mb-3">
         <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
         <select v-model="searchBy" class="form-select flex-grow-0 w-auto" aria-label="Search in column">
@@ -63,6 +99,8 @@
       </div>
 
       <DataTable
+        ref="dt"
+        exportFilename="impact-report"
         :value="tableRows"
         :filters="filters"
         paginator
