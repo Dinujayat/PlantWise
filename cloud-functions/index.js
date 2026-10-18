@@ -1,4 +1,4 @@
-const { onCall, HttpsError } = require('firebase-functions/v2/https')
+const { onCall, HttpsError, onRequest } = require('firebase-functions/v2/https')
 const { defineSecret } = require('firebase-functions/params')
 const { initializeApp } = require('firebase-admin/app')
 const { getFirestore, FieldValue } = require('firebase-admin/firestore')
@@ -176,3 +176,34 @@ exports.sendBulkEmail = onCall(
     }
   }
 )
+
+
+// only shares public event details / no ids of organisers etc.
+function publicEvent(doc) {
+  const e = doc.data()
+  return { id: doc.id, title: e.title, date: e.date, suburb: e.suburb, address: e.address, spotsLeft: e.spotsLeft }
+}
+
+// REST route 1, GET all events, optionally suburb
+exports.apiEvents = onRequest({ region: 'australia-southeast1', cors: true }, async (req, res) => {
+  const snapshot = await getFirestore().collection('events').get()
+  let events = snapshot.docs.map(publicEvent)
+
+  if (req.query.suburb) {
+    events = events.filter((e) => e.suburb === req.query.suburb)
+  }
+
+  res.json(events)
+})
+
+// REST route 2, GET one event
+exports.apiEvent = onRequest({ region: 'australia-southeast1', cors: true }, async (req, res) => {
+  const doc = await getFirestore().doc(`events/${req.query.id}`).get()
+
+  if (!doc.exists) {
+    res.status(404).json({ error: 'Event not found' })
+    return
+  }
+
+  res.json(publicEvent(doc))
+})
