@@ -7,14 +7,22 @@
   import { jsPDF } from 'jspdf'
   import { autoTable } from 'jspdf-autotable'
   import Chart from 'primevue/chart'
+  import { getAllUsers } from '@/services/userService'
 
   const rows = ref([])
+  const users = ref([])
   const loading = ref(true)
 
   onMounted(async () => {
     rows.value = await fetchEventReport()
+    users.value = await getAllUsers()
     loading.value = false
   })
+
+  // how many users have a given role 
+  function countRole(role) { 
+    return users.value.filter((u) => u.role === role).length 
+  }
 
   const totalRatings = computed(() =>
     rows.value.reduce((sum, r) => sum + r.count, 0)
@@ -123,6 +131,42 @@ const chartOptions = {
     <p v-if="loading" class="text-body-secondary">Loading report...</p>
     
     <div v-else>
+
+            <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <p class="h3 mb-0">{{ users.length }}</p>
+              <p class="text-body-secondary mb-0">Total users</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <p class="h3 mb-0">{{ countRole('user') }}</p>
+              <p class="text-body-secondary mb-0">Residents</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <p class="h3 mb-0">{{ countRole('organiser') }}</p>
+              <p class="text-body-secondary mb-0">Organisers</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <p class="h3 mb-0">{{ countRole('admin') }}</p>
+              <p class="text-body-secondary mb-0">Admins</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="card mx-auto" style="max-width: 760px">
         <div class="card-body">
           <div class="d-flex align-items-center gap-2 mb-3">
