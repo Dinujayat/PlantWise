@@ -1,6 +1,6 @@
 # PlantWise
 
-This template should help get you started developing with Vue 3 in Vite.
+link to the hosted solution - https://plantwise-4lh.pages.dev/
 
 ## Recommended IDE Setup
 
